@@ -4,15 +4,15 @@ Netlify menjalankan halaman Next.js serta API Route, NextAuth, SSE, dan PDF. Sup
 
 ## 1. Siapkan PostgreSQL Supabase
 
-1. Buat proyek Supabase. Buka **SQL Editor → New query**.
-2. Pada proyek baru, salin dan jalankan seluruh isi kedua SQL berikut, berurutan:
+1. Untuk **proyek demo baru**, buka **Supabase → SQL Editor → New query**, salin seluruh isi [setup-demo.sql](../supabase/setup-demo.sql), lalu klik **Run** sekali. File ini sudah berisi skema, proteksi tabel, akun demo, dan delapan dokumen. Lanjut ke langkah 4 untuk koneksi database.
+2. Untuk **proyek baru dengan data nyata**, jalankan dua file berikut di SQL Editor, berurutan:
 
    | Urutan | File SQL | Kegunaan |
    | --- | --- | --- |
    | 1 | [Skema SIPEDA](../prisma/migrations/20261211000000_init/migration.sql) | Tabel, enum, relasi, dan indeks |
    | 2 | [Proteksi Data API](../prisma/migrations/20261211000100_protect_data_api/migration.sql) | Aktifkan RLS dan cabut akses peran Data API untuk tabel SIPEDA |
 
-3. Untuk **proyek demo**, jalankan [seed-demo.sql](../supabase/seed-demo.sql). Ini membuat akun demo dan delapan dokumen. Jika proyek akan menyimpan data nyata, gunakan [buat-akun.sql](../supabase/buat-akun.sql) untuk membuat akun dengan kata sandi sendiri; jangan jalankan seed demo.
+3. Untuk proyek data nyata, gunakan [buat-akun.sql](../supabase/buat-akun.sql) untuk membuat akun dengan kata sandi sendiri. Jika kedua migration SQL sudah pernah berhasil dijalankan dan hanya perlu akun demo, jalankan [seed-demo.sql](../supabase/seed-demo.sql) saja.
 4. Di Supabase, buka **Connect → Transaction pooler** dan salin URI untuk runtime. Gunakan host, region, project ref, dan password database dari proyek Anda. Tambahkan parameter Prisma berikut:
 
    ```dotenv
@@ -58,3 +58,9 @@ Jika memilih `npm.cmd run db:deploy` sejak awal pada database kosong, Prisma sud
 3. Jalankan **Deploy project** atau **Trigger deploy**. Setelah selesai, buka `/masuk` di URL produksi. Untuk proyek demo, login dengan `admin@sipeda.test` dan `SipedaDemo!2026`. Gunakan `peminjam@sipeda.test` dan `warkah@sipeda.test` di dua sesi browser untuk menguji pengajuan, notifikasi, PDF, dan pengembalian.
 
 Netlify menjalankan SSE dalam koneksi pendek; browser menyambung ulang secara otomatis dan server mengirim snapshot terbaru. Jika deploy belum bisa login, cek **Functions logs** dan cocokkan cakupan variabel: `P1001` menunjukkan database tidak terjangkau, `P1000` kredensial database ditolak, dan `P2021` tabel belum dibuat.
+
+### Jika gagal pada tahap Install dependencies
+
+Jika log berisi `Unknown binaryTarget native and no custom engine files were provided`, pastikan Netlify membangun revisi yang sudah menghapus `PRISMA_CLI_BINARY_TARGETS` dari `netlify.toml`. Jika variabel tersebut pernah ditambahkan di dashboard Netlify, hapus juga dari **Environment variables**. `binaryTargets` di `prisma/schema.prisma` tetap diperlukan.
+
+Dari **Project overview → Deploys**, jalankan deploy terbaru dari branch `main` dengan opsi **Retry without cache** bila tersedia. Untuk project `stpeminjaman`, gunakan `NEXTAUTH_URL=https://stpeminjaman.netlify.app` jika itu domain produksinya. Jika masih gagal, buka **See the build log** dan salin bagian mulai dari error npm atau Prisma pertama hingga `Failed during stage`.
