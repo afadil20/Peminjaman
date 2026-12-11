@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1a2c24;
+  --color-muted: #5c6d62;
+  --color-line: #dce6df;
+  --color-paper: #f5f7f3;
+  --color-pine: #153d30;
+  --color-forest: #235742;
+  --color-mint: #e7f1e9;
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-forest; }
+}
+
+@layer components {
+  .panel { @apply rounded-2xl border border-line bg-white shadow-[0_2px_8px_#163e2910]; }
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-forest text-white hover:bg-pine; }
+  .btn-secondary { @apply border border-line bg-white text-ink hover:border-forest hover:text-forest; }
+  .btn-quiet { @apply text-forest hover:bg-mint; }
+  .input { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-[#65766c] focus:border-forest focus:outline-none focus:ring-2 focus:ring-[#cce4d4] disabled:bg-paper; }
+  .field { @apply block space-y-1.5 text-sm font-semibold text-ink; }
+  .eyebrow { @apply text-[11px] font-bold uppercase tracking-[0.18em] text-forest; }
+  .table-head { @apply bg-paper text-left text-[11px] font-bold uppercase tracking-[0.09em] text-muted; }
+  .table-head th { @apply px-4 py-3 sm:px-5; }
+  .table-cell { @apply px-4 py-3.5 align-middle sm:px-5; }
+}

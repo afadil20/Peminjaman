@@ -1,0 +1,39 @@
+{
+  "name": "sipeda-peminjaman-warkah",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "prisma generate && tsc --noEmit",
+    "env:init": "node scripts/init-env.mjs",
+    "auth:hash-password": "node scripts/hash-password.mjs",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "test:integration": "node --test tests/integration.mjs",
+    "postinstall": "prisma generate"
+  },
+  "prisma": { "seed": "tsx prisma/seed.ts" },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "@react-pdf/renderer": "^4.3.0",
+    "bcryptjs": "^3.0.0",
+    "lucide-react": "^0.468.0",
+    "next": "^16.5.1",
+    "next-auth": "^4.24.15",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "prisma": "6.19.3",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

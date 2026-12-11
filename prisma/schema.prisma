@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PEMINJAM
+  PETUGAS_WARKAH
+  ADMIN
+}
+
+enum JenisDokumen {
+  SU
+  BT
+  GU
+  PBT
+}
+
+enum StatusDokumen {
+  TERSEDIA
+  DIPINJAM
+}
+
+enum StatusPeminjaman {
+  MENUNGGU
+  DISERAHKAN
+  DIKEMBALIKAN
+  DITOLAK
+}
+
+enum AksiAudit {
+  PENGAJUAN
+  PENYERAHAN
+  PENGEMBALIAN
+  PENOLAKAN
+}
+
+model User {
+  id             String       @id @default(uuid()) @db.Uuid
+  nama           String
+  email          String       @unique
+  role           Role         @default(PEMINJAM)
+  passwordHash   String       @map("password_hash")
+  pengajuan      Peminjaman[] @relation("Peminjam")
+  tanggungJawab  Peminjaman[] @relation("PenanggungJawab")
+  notifikasi     Notifikasi[]
+  audit          AuditLog[]
+
+  @@map("users")
+}
+
+model Dokumen {
+  id          String        @id @default(uuid()) @db.Uuid
+  jenis       JenisDokumen
+  desa        String
+  nomor       String
+  tahun       Int
+  lokasiArsip String        @map("lokasi_arsip")
+  status      StatusDokumen @default(TERSEDIA)
+  peminjaman  Peminjaman[]
+
+  @@unique([jenis, desa, nomor, tahun])
+  @@index([jenis, status])
+  @@map("dokumen")
+}
+
+model Peminjaman {
+  id                    String           @id @default(uuid()) @db.Uuid
+  noPinjam              String           @unique @map("no_pinjam")
+  dokumenId             String           @map("dokumen_id") @db.Uuid
+  peminjamId            String           @map("peminjam_id") @db.Uuid
+  keperluan             String
+  status                StatusPeminjaman @default(MENUNGGU)
+  penanggungJawabId     String?          @map("penanggung_jawab_id") @db.Uuid
+  namaPenanggungJawab   String?          @map("nama_penanggung_jawab")
+  tglAjukan             DateTime         @default(now()) @map("tgl_ajukan") @db.Timestamptz(3)
+  tglSerah              DateTime?        @map("tgl_serah") @db.Timestamptz(3)
+  tglKembali            DateTime?        @map("tgl_kembali") @db.Timestamptz(3)
+  dokumen               Dokumen          @relation(fields: [dokumenId], references: [id])
+  peminjam              User             @relation("Peminjam", fields: [peminjamId], references: [id])
+  penanggungJawab       User?            @relation("PenanggungJawab", fields: [penanggungJawabId], references: [id])
+  notifikasi            Notifikasi[]
+  audit                 AuditLog[]
+
+  @@index([status, tglAjukan])
+  @@index([peminjamId, tglAjukan])
+  @@index([dokumenId, status])
+  @@map("peminjaman")
+}
+
+model Notifikasi {
+  id           String     @id @default(uuid()) @db.Uuid
+  userId       String     @map("user_id") @db.Uuid
+  peminjamanId String     @map("peminjaman_id") @db.Uuid
+  dibaca       Boolean    @default(false)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  user         User       @relation(fields: [userId], references: [id])
+  peminjaman   Peminjaman @relation(fields: [peminjamanId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([userId, dibaca])
+  @@map("notifikasi")
+}
+
+model AuditLog {
+  id           String     @id @default(uuid()) @db.Uuid
+  aktorId      String     @map("aktor_id") @db.Uuid
+  peminjamanId String     @map("peminjaman_id") @db.Uuid
+  aksi         AksiAudit
+  detail       Json
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  aktor        User       @relation(fields: [aktorId], references: [id])
+  peminjaman   Peminjaman @relation(fields: [peminjamanId], references: [id])
+
+  @@index([peminjamanId, createdAt])
+  @@map("audit_log")
+}
